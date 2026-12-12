@@ -102,6 +102,13 @@ final class CarafeCoreTests: XCTestCase {
         XCTAssertNil(env(.dxvk)["WINEDLLPATH_PREPEND"], "a missing layer falls back to Wine's own")
         XCTAssertNil(env(.wined3d)["WINEDLLPATH_PREPEND"])
         XCTAssertNil(env(.d3dMetal)["WINE_SIMULATE_WRITECOPY"], "only engines with Carafe's plugin")
+        XCTAssertEqual(env(.d3dMetal)["D3DM_MTL4"], "0", "Metal 4 is off unless the bottle opts in")
+        XCTAssertNil(env(.dxmt)["D3DM_MTL4"])
+
+        var metal4 = Bottle(name: "Games")
+        metal4.settings.metal4 = true
+        let opted = WineEnvironment.build(bottle: metal4, prefix: URL(fileURLWithPath: "/p"), engine: gaming, base: [:])
+        XCTAssertNil(opted["D3DM_MTL4"], "opting in leaves D3DMetal to its own default")
     }
 
     func testPluginEngineGetsThirtyTwoBitFallbackAndWriteCopy() throws {
@@ -160,6 +167,7 @@ final class CarafeCoreTests: XCTestCase {
         let settings = try JSONDecoder().decode(Bottle.self, from: Data(older.utf8)).settings
         XCTAssertEqual(settings.syncMode, .esync)
         XCTAssertEqual(settings.graphics, .d3dMetal, "settings added later take their defaults")
+        XCTAssertFalse(settings.metal4)
     }
 
     func testBattleNetFixLinksExecutableIntoVersionFolders() throws {

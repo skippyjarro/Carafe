@@ -86,6 +86,12 @@ struct BottleDetailView: View {
                         title: "Graphics",
                         info: "What turns a program's DirectX drawing into something your Mac can display. D3DMetal is Apple's and the one to use for modern DirectX 11 and 12 games. If a game shows a black screen, glitches or won't start, try DXMT (DirectX 10–11) or DXVK (DirectX 9–11, best for older games). Wine Built-in is the slowest but most basic fallback. Applies after Quit All Programs.")
                 }
+                Toggle(isOn: binding(\.settings.metal4)) {
+                    SettingLabel(
+                        title: "Metal 4 Rendering",
+                        info: "Lets D3DMetal use Apple's newer Metal 4 renderer on macOS 26. Leave off if games stutter or rubber-band; the standard renderer is smoother on many Macs. Only affects the D3DMetal graphics layer. Applies the next time a program starts.")
+                }
+                .disabled(bottle.settings.graphics != .d3dMetal)
                 Toggle(isOn: binding(\.settings.retinaMode)) {
                     SettingLabel(
                         title: "Retina Mode",

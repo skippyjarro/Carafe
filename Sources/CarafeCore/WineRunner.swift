@@ -38,6 +38,8 @@ public enum WineEnvironment {
                 libraries.append(external.path)
                 // CrossOver's loader only enables its D3DMetal support when told where this library is.
                 env["CX_APPLEGPTK_LIBD3DSHARED_PATH"] = external.appendingPathComponent("libd3dshared.dylib").path
+                // Left unset, D3DMetal picks Metal 4 on macOS 26 by itself.
+                if !bottle.settings.metal4 { env["D3DM_MTL4"] = "0" }
             }
             env["DYLD_FALLBACK_LIBRARY_PATH"] = (libraries + ["/usr/lib"]).joined(separator: ":")
             if let shim = engine.shim { env["DYLD_INSERT_LIBRARIES"] = shim.path }

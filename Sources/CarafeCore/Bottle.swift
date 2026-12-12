@@ -53,6 +53,9 @@ public struct BottleSettings: Codable, Hashable, Sendable {
     public var metalHUD = false
     public var advertiseAVX = false
     public var retinaMode = false
+    /// D3DMetal's Metal 4 renderer, new in macOS 26. Off by default: on an M1 Pro it made Diablo IV
+    /// stutter and rubber-band, while D3DMetal's older Metal 3 renderer ran smoothly.
+    public var metal4 = false
     public var extraEnvironment: [String: String] = [:]
 
     public init() {}
@@ -65,6 +68,7 @@ public struct BottleSettings: Codable, Hashable, Sendable {
         metalHUD = try values.decodeIfPresent(Bool.self, forKey: .metalHUD) ?? metalHUD
         advertiseAVX = try values.decodeIfPresent(Bool.self, forKey: .advertiseAVX) ?? advertiseAVX
         retinaMode = try values.decodeIfPresent(Bool.self, forKey: .retinaMode) ?? retinaMode
+        metal4 = try values.decodeIfPresent(Bool.self, forKey: .metal4) ?? metal4
         extraEnvironment = try values.decodeIfPresent([String: String].self, forKey: .extraEnvironment) ?? extraEnvironment
     }
 }
