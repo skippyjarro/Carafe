@@ -3,6 +3,7 @@ import SwiftUI
 
 @main
 struct CarafeApp: App {
+    @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
     @State private var model = AppModel()
 
     init() {
@@ -14,11 +15,34 @@ struct CarafeApp: App {
     }
 
     var body: some Scene {
-        WindowGroup("Carafe") {
+        WindowGroup("Carafe", id: AppDelegate.mainWindow) {
             ContentView()
                 .environment(model)
                 .frame(minWidth: 820, minHeight: 520)
+                .modifier(RegisterWindowOpener(delegate: appDelegate))
         }
+    }
+}
+
+/// Carafe keeps running after its window closes, since Windows programs may still be open in a bottle.
+/// Clicking the Dock icon then brings a window back.
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    static let mainWindow = "main"
+    var openMainWindow: OpenWindowAction?
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        if !hasVisibleWindows { openMainWindow?(id: Self.mainWindow) }
+        return true
+    }
+}
+
+/// Hands the app delegate SwiftUI's window opener, which only views can read from the environment.
+private struct RegisterWindowOpener: ViewModifier {
+    let delegate: AppDelegate
+    @Environment(\.openWindow) private var openWindow
+
+    func body(content: Content) -> some View {
+        content.onAppear { delegate.openMainWindow = openWindow }
     }
 }
 
